@@ -49,7 +49,7 @@ That is **3x faster** than the previous engine.
 ]
 ```
 
-`warnings.json` lists the tracks with missing information, in the same format, so you can easily spot them. When nothing is missing, no warnings file is produced.
+`warnings.json` lists the tracks with missing information, in the same format, so you can easily spot them. Each also has its `Artist`, blank or not, to help find it in iTunes : a track is never incomplete for lack of it. When nothing is missing, no warnings file is produced.
 
 The exported fields can be customized in [`src/config/TracksScan.hpp`](src/config/TracksScan.hpp).
 

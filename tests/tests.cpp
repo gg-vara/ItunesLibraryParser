@@ -19,9 +19,13 @@
 
 #define CATCH_CONFIG_MAIN
 
+// Catch2 v2 uses std::nothrow without including it
+#include <new>
+
 #include <catch2/catch.hpp>
 
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 #include "ITunesLibraryParser.hpp"
@@ -67,6 +71,31 @@ TEST_CASE("Parse with UTF-8 paths", "[parser]") {
 
     REQUIRE_NOTHROW(ITunesLibraryParser { xml.c_str(), output.c_str(), warnings.c_str() }.produceOutputs());
     REQUIRE(std::filesystem::file_size(dir / "output.json") > 0);
+}
+
+TEST_CASE("The artist is only told for incomplete tracks, and never missed", "[parser]") {
+    const auto track = [](const std::string& fields) { return "<key>1</key><dict><key>Track ID</key><integer>1</integer>" + fields + "</dict>"; };
+    const std::string complete =
+        "<key>Track Number</key><integer>1</integer><key>Year</key><integer>2000</integer><key>Date Added</key><date>2020-01-01T00:00:00Z</date>"
+        "<key>Name</key><string>Whole</string><key>Album Artist</key><string>Band</string><key>Album</key><string>Record</string>"
+        "<key>Genre</key><string>Rock</string>";
+
+    {
+        std::ofstream file { "artist.xml", std::ios::binary };
+        file << "<?xml version=\"1.0\"?><plist><dict><key>Tracks</key>\n<dict>"
+             << track(complete) << track(complete + "<key>Artist</key><string>Singer</string>")
+             << track("<key>Name</key><string>Half</string><key>Artist</key><string>Guest</string>")
+             << track("<key>Name</key><string>Bare</string>")
+             << "</dict>\n<key>Playlists</key><array></array></dict></plist>";
+    }
+
+    const ITunesXMLLibrary library { "artist.xml" };
+    const JSONLibrary json { library };
+    REQUIRE(json.tracksCount() == 2);
+    REQUIRE(json.warningsCount() == 2);
+    REQUIRE(json.tracksJSON().find("\"Artist\"") == std::string::npos);
+    REQUIRE(json.warningsJSON().find("\"Artist\":\"Guest\"") != std::string::npos);
+    REQUIRE(json.warningsJSON().find("\"Artist\":\"\"") != std::string::npos);
 }
 
 TEST_CASE("Parse big file", "[parser]") {

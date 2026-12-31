@@ -38,11 +38,15 @@ enum Index : std::size_t {
     AlbumArtist,
     Album,
     Genre,
-    Count
+    Count,  // of the fields a track must have
+
+    // read as well, only to help finding the incomplete tracks : never missed, and only written in their report
+    Artist = Count,
+    ScannedCount
 };
 
 // XML <key> names, which are also used as JSON keys
-constexpr const std::array<std::string_view, Index::Count> fieldNames {
+constexpr const std::array<std::string_view, Index::ScannedCount> fieldNames {
     "Track ID",
     "Disc Number",
     "Track Number",
@@ -52,6 +56,7 @@ constexpr const std::array<std::string_view, Index::Count> fieldNames {
     "Album Artist",
     "Album",
     "Genre",
+    "Artist",
 };
 
 // value used when the field is missing; empty means the track is reported as incomplete

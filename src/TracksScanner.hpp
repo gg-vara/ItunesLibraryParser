@@ -28,15 +28,15 @@
 #include "config/TracksScan.hpp"
 
 // raw XML values of the wanted fields of a track; a missing field has a null data()
-using TrackFields = std::array<std::string_view, FieldType::Index::Count>;
+using TrackFields = std::array<std::string_view, FieldType::Index::ScannedCount>;
 
 namespace FieldType {
 
-static constexpr const std::size_t notAField = Index::Count;
+static constexpr const std::size_t notAField = Index::ScannedCount;
 
 // index of the field matching an XML <key> name, or "notAField"
 inline std::size_t indexOf(const std::string_view& key) {
-    for (std::size_t i = 0; i < Index::Count; ++i) {
+    for (std::size_t i = 0; i < Index::ScannedCount; ++i) {
         if (fieldNames[i] == key) return i;
     }
 
@@ -129,7 +129,7 @@ void scanTracks(const char* begin, const char* end, OnTrack&& onTrack) {
                     inTrack = false;
 
                     bool complete = true;
-                    for (std::size_t i = 0; i < track.size(); ++i) {
+                    for (std::size_t i = 0; i < FieldType::Index::Count; ++i) {
                         if (track[i].data() != nullptr) continue;
 
                         const auto &defaultValue = FieldType::defaultValues[i];

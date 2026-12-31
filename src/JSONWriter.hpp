@@ -239,8 +239,8 @@ constexpr const JSONLayout compactLayout { "[", "]", ",", "{", "}", "", "," };
 // human readable
 constexpr const JSONLayout prettyLayout { "[\n", "\n]", ",\n", "\t{\n", "\n\t}", "\t\t", ",\n" };
 
-// writes tracks as JSON objects, separated by "tracksSep"
-template<const JSONLayout& Layout>
+// writes the first "FieldsCount" fields of tracks as JSON objects, separated by "tracksSep"
+template<const JSONLayout& Layout, std::size_t FieldsCount>
 struct JSONTracksWriter {
  public:
     static void write(OneWayBuffer& output, const TrackFields& track, const bool isFirst) {
@@ -248,7 +248,7 @@ struct JSONTracksWriter {
 
         if (!isFirst) output << Layout.tracksSep;
 
-        for (std::size_t y = 0; y < track.size(); ++y) {
+        for (std::size_t y = 0; y < FieldsCount; ++y) {
             output << prefixes[y];
             output.appendJSONEscaped(track[y]);
         }
@@ -259,8 +259,8 @@ struct JSONTracksWriter {
 
  private:
     // what precedes each field value, from the track opening (first field) or the previous value
-    static std::array<std::string, FieldType::Index::Count> _fieldPrefixes() {
-        std::array<std::string, FieldType::Index::Count> result;
+    static std::array<std::string, FieldsCount> _fieldPrefixes() {
+        std::array<std::string, FieldsCount> result;
 
         for (std::size_t y = 0; y < result.size(); ++y) {
             auto &prefix = result[y];

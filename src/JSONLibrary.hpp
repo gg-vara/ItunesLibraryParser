@@ -138,10 +138,10 @@ struct JSONLibrary {
     static void _convert(const char* begin, const char* end, Chunk& chunk) {
         scanTracks(begin, end, [&chunk](const TrackFields& track, const bool complete) {
             if (complete) {
-                JSONTracksWriter<compactLayout>::write(chunk.tracks.json, track, chunk.tracks.count == 0);
+                JSONTracksWriter<compactLayout, FieldType::Index::Count>::write(chunk.tracks.json, track, chunk.tracks.count == 0);
                 chunk.tracks.count++;
             } else {
-                JSONTracksWriter<prettyLayout>::write(chunk.warnings.json, track, chunk.warnings.count == 0);
+                JSONTracksWriter<prettyLayout, FieldType::Index::ScannedCount>::write(chunk.warnings.json, track, chunk.warnings.count == 0);
                 chunk.warnings.count++;
             }
         });
